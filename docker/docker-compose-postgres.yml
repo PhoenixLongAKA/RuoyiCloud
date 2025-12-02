@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  ruoyi-postgres:
+    container_name: ruoyi-postgres
+    image: postgres:15-alpine
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      # 数据库名称
+      POSTGRES_DB: ry_cloud
+      # 用户名
+      POSTGRES_USER: postgres
+      # 密码
+      POSTGRES_PASSWORD: password
+      # 设置时区
+      TZ: Asia/Shanghai
+      # PostgreSQL 配置
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      # 数据持久化
+      - ./postgres/data:/var/lib/postgresql/data
+      # 初始化脚本（会自动按字母顺序执行 .sql 和 .sh 文件）
+      - ./postgres/init:/docker-entrypoint-initdb.d
+      # PostgreSQL 配置文件
+      - ./postgres/conf/postgresql.conf:/etc/postgresql/postgresql.conf
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql/postgresql.conf"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "effective_cache_size=1GB"
+      - "-c"
+      - "maintenance_work_mem=64MB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_buffers=16MB"
+      - "-c"
+      - "default_statistics_target=100"
+      - "-c"
+      - "random_page_cost=1.1"
+      - "-c"
+      - "effective_io_concurrency=200"
+    networks:
+      - ruoyi-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  ruoyi-network:
+    driver: bridge
+
+# 使用说明:
+# 1. 创建目录结构:
+#    mkdir -p docker/postgres/{data,init,conf}
+#
+# 2. 复制 SQL 文件到 init 目录:
+#    cp sql/*_postgresql.sql docker/postgres/init/
+#
+# 3. 启动容器:
+#    docker-compose -f docker-compose-postgres.yml up -d
+#
+# 4. 查看日志:
+#    docker-compose -f docker-compose-postgres.yml logs -f
+#
+# 5. 连接数据库:
+#    docker exec -it ruoyi-postgres psql -U postgres -d ry_cloud
+#
+# 6. 停止容器:
+#    docker-compose -f docker-compose-postgres.yml down
+
