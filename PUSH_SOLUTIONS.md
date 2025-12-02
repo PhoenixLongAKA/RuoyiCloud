@@ -1,29 +1,69 @@
 # 🔧 Git 推送问题解决方案
 
-## 问题诊断
+## 当前状态
 
-您遇到了两个问题：
-1. ❌ **分支名错误**：本地分支是 `main` 而不是 `master`（已自动修复）
-2. ❌ **网络连接超时**：无法连接到 GitHub (20.205.243.166:443)
+✅ **代理已配置**：端口 7890 (从系统设置检测)  
+✅ **代理连接正常**：可以访问 GitHub  
+✅ **远程仓库**：https://github.com/PhoenixLongAKA/RuoyiCloud.git  
+⚠️ **需要配置**：GitHub Personal Access Token (密码认证已停用)
 
 ## 解决方案
 
-### 方案 1：配置代理（推荐，如果您有代理）
+### 🔑 配置 GitHub Personal Access Token（必需）
 
-如果您有 VPN 或代理（如 Clash、V2Ray 等），通常代理端口是 7890 或 1087：
+GitHub 已停用密码认证，需要使用 Personal Access Token (PAT)。
 
+#### 步骤 1：生成 GitHub Token
+
+1. 访问 GitHub Token 设置页面：https://github.com/settings/tokens
+2. 点击 **"Generate new token"** → **"Generate new token (classic)"**
+3. 设置：
+   - **Note**: `RuoyiCloud Push`
+   - **Expiration**: 选择有效期（建议 90 days 或 No expiration）
+   - **Select scopes**: 勾选 `repo` (Full control of private repositories)
+4. 点击底部 **"Generate token"**
+5. **重要**：复制生成的 token（类似 `ghp_xxxxxxxxxxxx`），离开页面后无法再查看
+
+#### 步骤 2：配置 Git 使用 Token
+
+**方法 1：使用 Git Credential Manager（推荐）**
 ```bash
-# 设置 Git 代理（HTTP/HTTPS）
-git config --global http.proxy http://127.0.0.1:7890
-git config --global https.proxy http://127.0.0.1:7890
+# macOS 已内置 Credential Manager
+# 推送时会提示输入用户名和密码：
+# Username: PhoenixLongAKA
+# Password: 粘贴你的 token (ghp_xxxxxxxxxxxx)
 
-# 或者使用 socks5 代理
-git config --global http.proxy socks5://127.0.0.1:7890
-git config --global https.proxy socks5://127.0.0.1:7890
+git push -u origin master
+```
 
-# 然后推送
-git push -u origin main
-git push origin --tags
+**方法 2：在 URL 中包含 Token**
+```bash
+# 将 token 直接写入 remote URL
+git remote set-url origin https://ghp_YOUR_TOKEN@github.com/PhoenixLongAKA/RuoyiCloud.git
+
+# 推送
+git push -u origin master
+```
+
+**方法 3：使用 Git Credential Store**
+```bash
+# 永久保存凭证（明文存储，注意安全）
+git config --global credential.helper store
+
+# 推送时输入 token，之后会自动保存
+git push -u origin master
+# Username: PhoenixLongAKA
+# Password: ghp_YOUR_TOKEN
+```
+
+---
+
+### 方案 1：配置代理（已完成 ✅）
+
+✅ 已成功配置代理：
+```bash
+http.proxy=http://127.0.0.1:7890
+https.proxy=http://127.0.0.1:7890
 ```
 
 **取消代理配置：**
